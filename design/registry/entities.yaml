@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-11-11"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -123,7 +123,172 @@ items: []
 #   output_range[min, max], added
 # Optional: expression (the actual formula), notes
 
-formulas: []
+formulas:
+  - name: valor_maximo_canal
+    status: active
+    source: design/gdd/definicao-de-dados.md
+    referenced_by:
+      - design/gdd/definicao-de-dados.md
+      - design/gdd/game-concept.md   # crítico do D20 leva os dados ao valor máximo
+    variables:
+      - faces
+      - canal
+    output_range: [1, null]   # was: [1, 999] before 2026-11-11 (teto 999 não existe no GDD)
+    expression: "max(valor das faces atuais da instância com o canal da face rolada); valor_minimo_canal usa min"
+    notes: "Crítico leva ao máximo do canal da face rolada; falha, ao mínimo. O canal nunca
+      muda. Sem teto no molde; o teto por melhoria fica no GDD dos NPCs de melhoria."
+    added: 2026-11-11
+    revised: 2026-11-11
+
+  - name: valor_esperado_canal
+    status: active
+    source: design/gdd/definicao-de-dados.md
+    referenced_by:
+      - design/gdd/definicao-de-dados.md
+    variables:
+      - N
+      - valor
+      - canal
+    output_range: [0, null]   # was: [0, 999] before 2026-11-11 (teto 999 não existe no GDD)
+    expression: "Σ valor das faces daquele canal / N"
+    notes: "Usado pelo simulador, lojas e comparação de dados; não entra na resolução do turno.
+      Dado base D6: dano 3.5. Máximo = maior valor de face; sem teto no molde."
+    added: 2026-11-11
+    revised: 2026-11-11
+
+  - name: seed_no_derivacao
+    status: active
+    source: design/gdd/rng-e-seeds.md
+    referenced_by:
+      - design/gdd/rng-e-seeds.md
+      - design/gdd/simulacao-e-log-de-eventos.md
+    variables:
+      - seed_interna
+      - id_stream
+      - id_no
+    output_range: [-9223372036854775808, 9223372036854775807]   # was: [1, 9223372036854775807] before 2026-11-11 (GDD: int 64 bits, só exclui 0)
+    expression: "mistura(seed_interna, id_stream, id_no); 0 vira constante fixa diferente de 0"
+    notes: "Int 64 bits; o range exclui 0 (0 vira constante fixa). Expressão real:
+      mistura(seed_interna, id_stream, id_no), id_stream inteiro, mistura própria e estável (não
+      o hash da engine). Streams combate.ia/bolsa/faces/ondas, loja, drop, evento, npc por nó.
+      Exige id de nó estável e único (GDD do Mapa). Mesmo estoque por qualquer caminho se o pool
+      da loja não depender do estado da run."
+    added: 2026-11-11
+    revised: 2026-11-11
+
+  - name: sorteio_ponderado
+    status: active
+    source: design/gdd/rng-e-seeds.md
+    referenced_by:
+      - design/gdd/rng-e-seeds.md
+      - design/gdd/simulacao-e-log-de-eventos.md
+    variables:
+      - peso_i
+    output_range: [0, 1]
+    expression: "P(item i) = peso_i / Σ pesos"
+    notes: "Pesos inteiros do sistema dono (Economia, Eventos, NPCs); soma ≤ 2^31. Lista vazia ou
+      todos 0 = 'nada' (fora do range [0,1]; sem divisão) e o stream não avança. Peso negativo
+      recusado na validação."
+    added: 2026-11-11
+    revised: 2026-11-11
+
+  - name: overkill_teto_gatilhos
+    status: active
+    source: design/gdd/simulacao-e-log-de-eventos.md
+    referenced_by:
+      - design/gdd/simulacao-e-log-de-eventos.md
+      - design/gdd/game-concept.md   # tensão 1×3: overkill como recompensa máxima
+      - design/gdd/efeitos-e-gatilhos.md
+    variables:
+      - gatilhos_do_comando
+      - TETO_GATILHOS
+    output_range: [0, 1]   # booleano: 1 = overkill
+    expression: "overkill = (gatilhos_do_comando ≥ TETO_GATILHOS)"
+    notes: "Só em combate e em comando do jogador: para gatilhos novos, emite 'overkill' e cada alvo
+      vivo do laço recebe o canal recebido (dano/cura/escudo) com teto_numerico; cura limitada ao HP
+      máximo. Fora de combate só para o laço. Inimigos não geram laço (bug se ocorrer, sem overkill)."
+    added: 2026-11-11
+    revised: ""
+
+  - name: saturacao_numerica
+    status: active
+    source: design/gdd/simulacao-e-log-de-eventos.md
+    referenced_by:
+      - design/gdd/simulacao-e-log-de-eventos.md
+      - design/gdd/efeitos-e-gatilhos.md
+    variables:
+      - resultado
+      - TETO_NUMERICO
+    output_range: [0, 1000000000000000]
+    expression: "valor = min(resultado, TETO_NUMERICO)"
+    notes: "Toda soma e multiplicação de dano, cura, escudo e ouro; estouro checado antes de
+      multiplicar (int 64 bits). Teto de ouro do GDD de Ouro e lojas fica ≤ teto_numerico."
+    added: 2026-11-11
+    revised: ""
+
+  - name: somar_com_piso
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+    variables:
+      - v
+      - N
+      - piso
+    output_range: [0, 1000000000000000]
+    expression: "v' = sat(max(piso, v + N))"
+    notes: "N de −10^6 a 10^6 (n_maximo); piso 0 para dano/cura/escudo, 1 para face (face_valor_minimo)."
+    added: 2026-11-12
+    revised: ""
+
+  - name: multiplicar_decimos
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+    variables:
+      - v
+      - M
+    output_range: [0, 1000000000000000]
+    expression: "v' = sat(floor(v × M / 10))"
+    notes: "M em décimos, 0 a m_maximo (100 = ×10). ×0 raro; nunca de modificador de chefe sobre a
+      jogada inteira (Pilar 3). Estouro checado antes de multiplicar."
+    added: 2026-11-12
+    revised: ""
+
+  - name: mao_e_troca_efetivas
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+    variables:
+      - MAO_BASE
+      - bonus_mao
+      - MAO_MAX
+      - TROCA_BASE
+      - bonus_troca
+    output_range: [1, 10]
+    expression: "mao = clamp(MAO_BASE + Σ bonus_mao, MAO_BASE, MAO_MAX); troca = clamp(TROCA_BASE + Σ bonus_troca, 1, mao)"
+    notes: "Perks e Modificadores escrevem os bônus. Troca nunca abaixo de 1 (piso do Pilar 4)."
+    added: 2026-11-14
+    revised: ""
+
+  - name: chave_de_ordem
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/game-concept.md   # ordem por posição como no Balatro
+    variables:
+      - grupo
+      - posicao
+      - indice_no_dono
+    output_range: [null, null]   # ordem total (tupla), sem valor numérico
+    expression: "chave = (grupo, posição, índice_no_dono), crescente"
+    notes: "Grupos: 1 modificador de chefe, 2 dados na mesa, 3 raças, 4 perks, 5 modificadores do
+      jogador, 6 inimigos. Resolução em profundidade; sem autodisparo."
+    added: 2026-11-12
+    revised: ""
 
 # Example:
 #
@@ -156,7 +321,187 @@ formulas: []
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+constants:
+  - name: dados_base_quantidade
+    status: active
+    source: design/gdd/definicao-de-dados.md
+    referenced_by:
+      - design/gdd/definicao-de-dados.md
+      - design/gdd/game-concept.md   # bolsa inicial = 6 da party + 4 base
+      - design/gdd/bolsa-e-instancias-de-dado.md   # bolsa_minimo = 6 + 4
+    value: 4
+    unit: dados
+    added: 2026-11-11
+    revised: ""
+
+  - name: invocacao_duracao_maxima
+    status: active
+    source: design/gdd/definicao-de-dados.md
+    referenced_by:
+      - design/gdd/definicao-de-dados.md
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 5
+    unit: turnos
+    added: 2026-11-11
+    revised: ""
+
+  - name: face_valor_minimo
+    status: active
+    source: design/gdd/definicao-de-dados.md
+    referenced_by:
+      - design/gdd/definicao-de-dados.md
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 1
+    unit: valor de face
+    added: 2026-11-11
+    revised: ""
+
+  - name: teto_gatilhos
+    status: active
+    source: design/gdd/simulacao-e-log-de-eventos.md
+    referenced_by:
+      - design/gdd/simulacao-e-log-de-eventos.md
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 2000
+    unit: gatilhos por comando
+    added: 2026-11-11
+    revised: ""
+
+  - name: teto_numerico
+    status: active
+    source: design/gdd/simulacao-e-log-de-eventos.md
+    referenced_by:
+      - design/gdd/simulacao-e-log-de-eventos.md
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 1000000000000000
+    unit: valor de canal (dano, cura, escudo, ouro)
+    added: 2026-11-11
+    revised: ""
+
+  - name: m_maximo
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 100
+    unit: décimos (×10)
+    added: 2026-11-12
+    revised: ""
+
+  - name: n_maximo
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 1000000
+    unit: valor somado por ação
+    added: 2026-11-12
+    revised: ""
+
+  - name: duracao_maxima_efeito
+    status: active
+    source: design/gdd/efeitos-e-gatilhos.md
+    referenced_by:
+      - design/gdd/efeitos-e-gatilhos.md
+    value: 99
+    unit: turnos
+    added: 2026-11-12
+    revised: ""
+
+  - name: bolsa_minimo
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/definicao-de-dados.md
+      - design/gdd/game-concept.md
+    value: 10
+    unit: dados   # sem consumíveis; = 6 da party + dados_base_quantidade
+    added: 2026-11-14
+    revised: ""
+
+  - name: bolsa_maximo
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/game-concept.md
+    value: 25
+    unit: dados   # sem consumíveis
+    added: 2026-11-14
+    revised: ""
+
+  - name: mao_base
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/game-concept.md
+    value: 6
+    unit: dados   # mão sem perks/modificadores
+    added: 2026-11-14
+    revised: ""
+
+  - name: mao_maximo
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+    value: 10
+    unit: dados   # nunca acima de bolsa_minimo
+    added: 2026-11-14
+    revised: ""
+
+  - name: troca_base
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/game-concept.md
+    value: 2
+    unit: dados por turno   # troca simultânea, 1 vez por turno; piso 1 (Pilar 4)
+    added: 2026-11-14
+    revised: ""
+
+  - name: vendas_por_visita
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+    value: 1
+    unit: dados por visita à loja   # venda só com bolsa > bolsa_minimo
+    added: 2026-11-14
+    revised: ""
+
+  - name: diretriz_faces_critico_max
+    status: active
+    source: design/gdd/rolagem.md
+    referenced_by:
+      - design/gdd/rolagem.md
+    value: "n/2"
+    unit: faces por dado   # diretriz de conteúdo; conferir em Perks e NPCs de encantar
+    added: 2026-11-14
+    revised: ""
+
+  - name: diretriz_faces_extra_max
+    status: active
+    source: design/gdd/rolagem.md
+    referenced_by:
+      - design/gdd/rolagem.md
+    value: "n/4"
+    unit: faces por dado   # diretriz de conteúdo; conferir em Classes, Perks e Efeitos
+    added: 2026-11-14
+    revised: ""
+
+  - name: consumiveis_maximo
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+    value: 3
+    unit: consumíveis na bolsa   # fora da contagem de tamanho
+    added: 2026-11-14
+    revised: ""
 
 # Example:
 #
