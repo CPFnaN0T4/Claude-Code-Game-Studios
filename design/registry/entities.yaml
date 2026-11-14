@@ -262,16 +262,17 @@ formulas:
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
     variables:
-      - MAO_BASE
-      - bonus_mao
+      - SAQUE_BASE
+      - bonus_saque
       - MAO_MAX
       - TROCA_BASE
       - bonus_troca
-    output_range: [1, 10]
-    expression: "mao = clamp(MAO_BASE + Σ bonus_mao, MAO_BASE, MAO_MAX); troca = clamp(TROCA_BASE + Σ bonus_troca, 1, mao)"
-    notes: "Perks e Modificadores escrevem os bônus. Troca nunca abaixo de 1 (piso do Pilar 4)."
+      - TROCA_MAX
+    output_range: [1, 8]
+    expression: "saque = SAQUE_BASE + max(0, Σ bonus_saque); mao = min(sacados, MAO_MAX), excesso descartado pelo jogador sem gastar a troca; troca = clamp(TROCA_BASE + Σ bonus_troca, 1, min(mao, TROCA_MAX)); troca_efetiva = min(troca, bolsa + descarte)"
+    notes: "Perks e Modificadores escrevem os bônus. Bônus de saque negativo é ignorado (saque nunca < 6). Troca nunca abaixo de 1 (piso do Pilar 4), garantido por MAO_MAX ≤ bolsa_minimo − troca_base."
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-14
 
   - name: chave_de_ordem
     status: active
@@ -431,24 +432,34 @@ constants:
     added: 2026-11-14
     revised: ""
 
-  - name: mao_base
+  - name: saque_base
     status: active
     source: design/gdd/bolsa-e-instancias-de-dado.md
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
       - design/gdd/game-concept.md
     value: 6
-    unit: dados   # mão sem perks/modificadores
+    unit: dados por turno   # saque sem perks/modificadores (antes: mao_base)
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-14
 
   - name: mao_maximo
     status: active
     source: design/gdd/bolsa-e-instancias-de-dado.md
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
-    value: 10
-    unit: dados   # nunca acima de bolsa_minimo
+    value: 8
+    unit: dados mantidos na mão   # nunca acima de bolsa_minimo − troca_base; excesso do saque é descartado
+    added: 2026-11-14
+    revised: 2026-11-14
+
+  - name: troca_maximo
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md
+    referenced_by:
+      - design/gdd/bolsa-e-instancias-de-dado.md
+    value: 4
+    unit: dados por turno   # teto da troca com bônus; confirmar no T0
     added: 2026-11-14
     revised: ""
 

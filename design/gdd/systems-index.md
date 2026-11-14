@@ -49,7 +49,7 @@ de entrada e as chaves de texto `tr()`, que entram desde o início.
 | 2 | RNG e seeds (inferred) | Core | MVP | In Review | design/gdd/rng-e-seeds.md | — (contrato de ids de nó com o Mapa da masmorra) |
 | 3 | Simulação e log de eventos (inferred) | Core | MVP | Designed | design/gdd/simulacao-e-log-de-eventos.md | RNG e seeds, Save/Load (save mínimo no MVP), Definição de dados (soft) |
 | 4 | Efeitos e gatilhos (inferred) | Core | MVP | Designed | design/gdd/efeitos-e-gatilhos.md | Simulação e log de eventos, Definição de dados |
-| 5 | Bolsa e instâncias de dado | Gameplay | MVP | Designed | design/gdd/bolsa-e-instancias-de-dado.md | Definição de dados, RNG e seeds, Simulação e log de eventos |
+| 5 | Bolsa e instâncias de dado | Gameplay | MVP | In Review | design/gdd/bolsa-e-instancias-de-dado.md | Definição de dados, RNG e seeds, Simulação e log de eventos |
 | 6 | Turno | Gameplay | MVP | Not Started | — | Simulação e log de eventos, Bolsa e instâncias de dado, Rolagem, Habilidades pós-rolagem |
 | 7 | Rolagem | Gameplay | MVP | Designed | design/gdd/rolagem.md | Definição de dados, RNG e seeds, Simulação e log de eventos |
 | 8 | Combos (mãos de poker e sequências) | Gameplay | MVP | Not Started | — | Rolagem |

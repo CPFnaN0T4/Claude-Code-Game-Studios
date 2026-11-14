@@ -70,7 +70,7 @@ Você comanda uma party frágil de aventureiros, bichos e invocações que vivem
 - Jogadores compartilham capturas de cascatas absurdas e builds "quebradas".
 
 ### Core Mechanics (Systems we build)
-1. **Bolsa de dados como deck:** bolsa de 10-25; mão de 6 (até 10 por perk ou modificador), troca simultânea de até 2 dados por turno, jogar 4; pilha de descarte.
+1. **Bolsa de dados como deck:** bolsa de 10-25; saca 6 por turno (mais com perks ou modificadores) e mantém até 8 na mão, descartando o excesso; troca simultânea de até 2 dados por turno, jogar 4; pilha de descarte.
 2. **Rolagem e combos:** tipos de dado (D4, D6, D10, D20); mãos de poker (par, dois pares, trinca, quadra; full house só com 5+ dados na mesa, por modificador ou invocação) e sequências de 3+ dados como bônus. Faces têm canal: dano, cura ou escudo.
 3. **Raças como naipes, classes como modificadores:** X dados da mesma raça aplicam bônus Y, crescente com a quantidade (patamares 2/3/4). Classes mudam o dado (padrão de faces por tipo, faces condicionais, gatilhos); algumas também são naipe.
 4. **Cascata de resolução:** perks, modificadores e habilidades encadeados em ordem definida, gerando dano. A ordem segue a posição, como no Balatro: dados na mesa (esquerda → direita), barra de perks e barra de modificadores, as duas reordenáveis (GDD de Efeitos e gatilhos).
@@ -252,7 +252,7 @@ A sorte é matéria-prima, e o jogador sempre tem alguma alavanca.
   inteira; (b) **imunidade a dano temporária**, quebrável por uma condição legível (nunca
   permanente, para não desligar a build). Detalhe no GDD de Chefes.
 - **4 × 2 (apostar):** controle × risco. Tensão saudável, mantida.
-- **1 × 2:** build rica × turno enxuto. Resolvida pela estrutura de mão (mão de 6, até 10 por perk ou modificador, joga 4, independente do tamanho da bolsa). Regra derivada: cada dado se lê de relance (ícone + cor).
+- **1 × 2:** build rica × turno enxuto. Resolvida pela estrutura de mão (saca 6, mantém até 8 mesmo com perks ou modificadores, joga 4, independente do tamanho da bolsa). Regra derivada: cada dado se lê de relance (ícone + cor).
 
 ### Anti-Pillars (What This Game Is NOT)
 
