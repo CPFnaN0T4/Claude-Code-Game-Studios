@@ -250,8 +250,8 @@ contam no `TETO_GATILHOS`.
 - **If uma invocação é criada depois da rolagem do turno**, por exemplo durante a cascata: ela só
   rola no turno seguinte.
 - **If a mesa não tem nenhum dado**: a Rolagem não gera eventos e não consome o stream.
-- **If o consumível está na mesa**: ele rola como qualquer dado, e sai da run no fim do turno (Bolsa,
-  regra 16).
+- **If o consumível está na mesa**: ele rola como qualquer dado, e sai da run quando a jogada
+  resolve, no fim da cascata (Bolsa, regras 10 e 15).
 
 **Marcas**
 

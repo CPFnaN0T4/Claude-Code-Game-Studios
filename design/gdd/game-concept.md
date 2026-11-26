@@ -110,7 +110,7 @@ Quantic Foundry: Estratégia + Poder + Design (primário); Conclusão/Completion
 
 ### Moment-to-Moment (30 seconds)
 Um **turno**, em três tempos:
-1. **Pensar (tático):** mão de 6 dados sacados da bolsa; ler intents dos inimigos; trocar até 2 dados de uma vez (limite renovado a cada turno; perks e modificadores mudam o limite, nunca abaixo de 1); escolher 4 dados para jogar.
+1. **Pensar (tático):** saca 6 dados da bolsa (mantém até 8 com perks); ler intents dos inimigos; trocar até 2 dados de uma vez (limite renovado a cada turno; perks e modificadores mudam o limite, nunca abaixo de 1); escolher 4 dados para jogar.
 2. **Apostar (risco):** rolagem física encenada de ~1,6 s sob um foco de luz quente; o resultado já vem do RNG da simulação e a animação só o encena (técnica validada no spike 2.5D). Depois, habilidades opcionais modificam dados.
 3. **Explodir (cascata):** pares, sequências, classes, raças, perks e modificadores disparam em cadeia; dano estoura nos inimigos. Depois os inimigos agem e causam dano ao HP compartilhado da party.
 
@@ -231,7 +231,7 @@ Toda run termina com uma bolsa que parece autoral — a autoria vem de mudar a b
 ### Pillar 2: Pensar, apostar, explodir
 Todo turno entrega os três tempos: escolha tática, rolagem tensa e cascata de recompensa.
 
-*Design test*: uma feature que alonga o turno sem alimentar um dos três tempos sai. A cascata cresce em espetáculo, não em duração percebida: aceleração progressiva (gatilhos em laço ficam cada vez mais rápidos, como no Balatro), velocidade 1x/2x/4x, sem opção de pular (decidido em 2026-11-11) e **teto de 45 s em 1x por cascata**, overkill incluído; o que passaria do teto é comprimido na encenação, nunca cortado do resultado (decidido em 2026-11-13; curva no GDD de Apresentação da cascata). A mão de 6 garante decisão real todo turno.
+*Design test*: uma feature que alonga o turno sem alimentar um dos três tempos sai. A cascata cresce em espetáculo, não em duração percebida: aceleração progressiva (gatilhos em laço ficam cada vez mais rápidos, como no Balatro), velocidade 1x/2x/4x, sem opção de pular (decidido em 2026-11-11) e **teto de 45 s em 1x por cascata**, overkill incluído; o que passaria do teto é comprimido na encenação, nunca cortado do resultado (decidido em 2026-11-13; curva no GDD de Apresentação da cascata). A mão de 6 a 8 (saca 6, mantém até 8) garante decisão real todo turno.
 
 ### Pillar 3: Vitória suada
 O desafio se concentra nos chefes; vencer custa esforço, e o caminho até eles é espaço de expressão.
@@ -398,7 +398,7 @@ A sorte é matéria-prima, e o jogador sempre tem alguma alavanca.
 - O PROCEED do protótipo `bolsa-de-dados-concept` não conta como este go/no-go.
 
 **Required for MVP**:
-1. Turno completo: mão de 6, descarte e troca, jogar 4, rolagem lenta, habilidades pós-rolagem, cascata.
+1. Turno completo: saque de 6 (mão até 8), descarte e troca, jogar 4, rolagem lenta, habilidades pós-rolagem, cascata.
 2. Mãos de poker e sequências; 5 classes e 5 raças como naipes.
 3. Os 4 tipos de dado (D4, D6, D10, D20), 3 raridades e canais dano, cura e escudo.
 4. 1 party inicial de 6 dados + 4 dados base, ~25 dados no pool (cada naipe em ~4-5 dados), ~10 perks, 3 modificadores (1 deles libera jogar 5+ dados, para testar o full house).

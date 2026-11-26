@@ -271,7 +271,7 @@ Fisher-Yates: para i de n−1 até 1, sorteia j uniforme em [0, i] (F2) e troca 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| n | int | 0-25 | calculated | dados a embaralhar (bolsa de 10-25 ou pilha de descarte) |
+| n | int | 0-28 | calculated | dados a embaralhar (pool de 10-28 da Bolsa, F1: até 25 dados e 3 consumíveis; ou pilha de descarte) |
 
 **Output Range:** cada item tem probabilidade 1/n de cair em cada posição. Consome exatamente n−1
 sorteios. Com n ≥ 21 o gerador de 64 bits não alcança todas as n! ordens; isso não muda a

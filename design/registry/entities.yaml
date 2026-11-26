@@ -510,9 +510,9 @@ constants:
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
     value: 3
-    unit: consumíveis na bolsa   # fora da contagem de tamanho
+    unit: consumíveis na bolsa   # fora da contagem de tamanho; nunca vendidos; recusáveis; bolsa_maximo + consumiveis_maximo ≤ 28
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-15
 
 # Example:
 #
