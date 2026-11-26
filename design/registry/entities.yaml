@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-11"
+last_updated: "2026-11-26"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -65,7 +65,61 @@ last_updated: "2026-11-11"
 # Attribute fields: any key stats that could appear in another GDD
 #   (health, damage, drops, faction, etc.)
 
-entities: []
+entities:
+  - name: humano
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    kind: raça (naipe)
+    mechanic: "perfil aposta; PATAMAR_MIN 3; p3 +1 em cada consumível jogado; p4 cada Humano copia o maior valor entre eles, antes dos combos (quadra)"
+    patamar_minimo: 3
+    curve_profile: aposta
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: elfo
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    kind: raça (naipe)
+    mechanic: "alvo jogada; p2 +4 cura; p3 +6 cura; p4 1 invocação de cura D6 por 3 turnos (números provisórios)"
+    curve_profile: decrescente
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: orc
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    kind: raça (naipe)
+    mechanic: "alvo dados da raça; p2 +2 dano em cada Orc; p3 arma D4 por Orc; p4 arma D6 +1 por Orc; sem × (números provisórios)"
+    curve_profile: decrescente
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: morto_vivo
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    kind: raça (naipe)
+    mechanic: "alvo jogada; p2 1 invocação D4 por 1 turno; p3 1 invocação D6 por 2 turnos; p4 2 invocações D6 por 2 turnos"
+    curve_profile: decrescente
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: goblin
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    kind: raça (naipe)
+    mechanic: "a definir (racas.md OQ 1)"
+    added: 2026-11-26
+    revised: ""
 
 # Example (remove when first real entry is added):
 #
@@ -199,6 +253,7 @@ formulas:
       - design/gdd/simulacao-e-log-de-eventos.md
       - design/gdd/game-concept.md   # tensão 1×3: overkill como recompensa máxima
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/combos.md
     variables:
       - gatilhos_do_comando
       - TETO_GATILHOS
@@ -216,6 +271,7 @@ formulas:
     referenced_by:
       - design/gdd/simulacao-e-log-de-eventos.md
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/combos.md
     variables:
       - resultado
       - TETO_NUMERICO
@@ -291,6 +347,87 @@ formulas:
     added: 2026-11-12
     revised: ""
 
+  - name: bonus_grupo
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    variables:
+      - t
+      - n
+      - qtd_P
+      - qtd_T
+      - BONUS
+      - PASSO_LEGIAO
+      - AUMENTO
+    output_range: [3, 1000000000000000]   # mínimo = menor BONUS[par] da faixa segura (3)
+    expression: "bonus_grupo(t, n, qtd_P, qtd_T, aumentos) = sat(max(BONUS[t] + E + AUMENTO[t], partes(t)))"
+    notes: "Total em dano, por combo. E = PASSO_LEGIAO × (n − 5) na Legião, 0 nos outros. AUMENTO ≥ 0; negativo em avaliar registra erro e é lido como 0. Aritmética saturada antes de cada × e +; a × b é 0 se a = 0 ou b = 0 (antes da divisão). Escada: p = BONUS[par] + AUMENTO[par]; tr = max(BONUS[trinca] + AUMENTO[trinca], p); q = max(BONUS[quadra] + AUMENTO[quadra], tr). Piso partes(t): par 0; trinca p; quadra tr; Legião q + E; dois pares 2p; três pares qtd_P × p; full house max(tr + qtd_P × p, e com qtd_P ≥ 2 também BONUS[três pares] + AUMENTO[três pares]: o aumento de três pares vale no full house 3+2+2 de propósito, decisão 2026-11-24); duas trincas max(qtd_T × tr, BONUS[duas trincas] + AUMENTO[duas trincas] + (qtd_T − 2) × tr). Sem aumentos: 3+2+2 = 25, 3+3+3 = 55. Garantia (um dado a mais não reduz a soma dos grupos): sem aumentos, toda mesa; com aumentos em par/trinca/quadra/Legião, até 12 dados."
+    added: 2026-11-22
+    revised: 2026-11-24
+
+  - name: bonus_sequencia
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    variables:
+      - v_max
+      - n
+      - AUMENTO
+    output_range: [9, 1000000000000000]
+    expression: "bonus_sequencia = sat(v_max × n + AUMENTO[sequência])"
+    notes: "Total em dano. n = dados que participam, um por valor (≥ 3)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_combos
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    variables:
+      - bonus_grupo
+      - bonus_sequencia
+    output_range: [0, 1000000000000000]
+    expression: "bonus_combos = sat(Σ bonus_grupo + Σ bonus_sequencia)"
+    notes: "Vai ao acumulador de dano da jogada (Cascata), um termo por combo."
+    added: 2026-11-22
+    revised: ""
+
+  - name: patamar_naipe
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    variables:
+      - n
+      - PATAMAR_MIN
+      - PATAMAR_MAX
+    output_range: [0, 4]
+    expression: "patamar(n, R) = 0 se n < PATAMAR_MIN(R); senão min(n, PATAMAR_MAX)"
+    notes: "Valores possíveis 0, 2, 3, 4 (Humano 0, 3, 4). PATAMAR_MIN é por naipe. Regra genérica de naipe (raças e classes-naipe). Invocações não contam para nenhum naipe; D20 nunca tem raça."
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: orcamento_patamar
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    variables:
+      - V
+      - V_liq
+      - FATOR_DECRESCENTE
+      - V4_MAX
+      - delta
+      - epsilon
+    output_range: [false, true]
+    expression: "(1) V(m) > 0 e V(p+1) − V(p) ≥ δ; (2) V_liq(p) > 0 (aposta: só p4); (3) só decrescente: V4 − V3 ≤ FATOR_DECRESCENTE × (V3 − V2); (4) só decrescente: V4 ≤ V4_MAX; a ≤ b passa com a ≤ b + ε"
+    notes: "Só a parte numérica (trilho numérico); a parte de mecânica é validada em playtest (racas.md F3, AC 28). V e V_liq medidos pelo simulador em jogadas pareadas (racas.md F2): 1 dano = 1 cura = 1 escudo, combos incluídos. Piso V2 ≥ BONUS[par] removido em 2026-11-26."
+    added: 2026-11-26
+    revised: 2026-11-26
+
 # Example:
 #
 # formulas:
@@ -341,6 +478,7 @@ constants:
     referenced_by:
       - design/gdd/definicao-de-dados.md
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/racas.md   # janela de medição de F2; duração das invocações de raça
     value: 5
     unit: turnos
     added: 2026-11-11
@@ -363,6 +501,8 @@ constants:
     referenced_by:
       - design/gdd/simulacao-e-log-de-eventos.md
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/combos.md
+      - design/gdd/racas.md
     value: 2000
     unit: gatilhos por comando
     added: 2026-11-11
@@ -374,6 +514,7 @@ constants:
     referenced_by:
       - design/gdd/simulacao-e-log-de-eventos.md
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/combos.md
     value: 1000000000000000
     unit: valor de canal (dano, cura, escudo, ouro)
     added: 2026-11-11
@@ -394,6 +535,7 @@ constants:
     source: design/gdd/efeitos-e-gatilhos.md
     referenced_by:
       - design/gdd/efeitos-e-gatilhos.md
+      - design/gdd/combos.md
     value: 1000000
     unit: valor somado por ação
     added: 2026-11-12
@@ -438,6 +580,7 @@ constants:
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
       - design/gdd/game-concept.md
+      - design/gdd/turno.md
     value: 6
     unit: dados por turno   # saque sem perks/modificadores (antes: mao_base)
     added: 2026-11-14
@@ -448,6 +591,7 @@ constants:
     source: design/gdd/bolsa-e-instancias-de-dado.md
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/turno.md   # JOGAR_MAX ≤ SAQUE_BASE ≤ MAO_MAX (decorre; não conferido à parte)
     value: 8
     unit: dados mantidos na mão   # nunca acima de bolsa_minimo − troca_base; excesso do saque é descartado
     added: 2026-11-14
@@ -469,6 +613,7 @@ constants:
     referenced_by:
       - design/gdd/bolsa-e-instancias-de-dado.md
       - design/gdd/game-concept.md
+      - design/gdd/turno.md   # fase Trocar do Pensar
     value: 2
     unit: dados por turno   # troca simultânea, 1 vez por turno; piso 1 (Pilar 4)
     added: 2026-11-14
@@ -513,6 +658,343 @@ constants:
     unit: consumíveis na bolsa   # fora da contagem de tamanho; nunca vendidos; recusáveis; bolsa_maximo + consumiveis_maximo ≤ 28
     added: 2026-11-14
     revised: 2026-11-15
+
+  - name: jogar_maximo
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+      - design/gdd/bolsa-e-instancias-de-dado.md
+      - design/gdd/game-concept.md
+      - design/gdd/combos.md
+      - design/gdd/racas.md
+    value: 4
+    unit: dados por jogada   # jogar_dados leva de jogar_minimo a jogar_maximo; jogar_maximo ≤ saque_base
+    added: 2026-11-18
+    revised: ""
+
+  - name: jogar_minimo
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 1
+    unit: dados por jogada   # 0 não existe (não há passar o turno; Pilar 2)
+    added: 2026-11-18
+    revised: ""
+
+  - name: janela_pos_rolagem
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 2.5
+    unit: segundos reais   # timer da apresentação; não muda com 1x/2x/4x; pausa congela; sem opção de desligar
+    added: 2026-11-18
+    revised: ""
+
+  - name: percepcao_chefe_andar
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.2
+    unit: probabilidade base por chute   # no data file em bp inteiro: P_PERCEPCAO_ANDAR_BP = 2000; secreta (chance e consequência), sem indicador; sorteio inteiro único em combate.ia depois da rerrolagem; + percepcao_acumulo_por_chute; ≤ percepcao_maxima
+    added: 2026-11-18
+    revised: 2026-11-20
+
+  - name: percepcao_chefe_final
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.4   # antes 0.6 (turno.md, design review 2026-11-19); o chute é sempre aposta desesperada (decisão 2026-11-20)
+    unit: probabilidade base por chute   # no data file em bp inteiro: P_PERCEPCAO_FINAL_BP = 4000; secreta (chance e consequência), sem indicador; sorteio inteiro único em combate.ia depois da rerrolagem; + percepcao_acumulo_por_chute; ≤ percepcao_maxima
+    added: 2026-11-18
+    revised: 2026-11-20
+
+  - name: percepcao_acumulo_por_chute
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.03
+    unit: probabilidade somada por chute anterior na run   # no data file em bp inteiro: ACUMULO_PERCEPCAO_BP = 300; conta chutes contra mobs e chefes, percebidos ou não; contador chutes_na_run no save; sinal indireto: intensidade das falas de desconfiança
+    added: 2026-11-19
+    revised: 2026-11-20
+
+  - name: percepcao_maxima
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.7
+    unit: probabilidade   # no data file em bp inteiro: P_PERCEPCAO_MAX_BP = 7000 (invariante ≤ 9999); teto para todos os chefes; numa run normal (máx. 4 chutes) a chance chega a 0.49
+    added: 2026-11-19
+    revised: 2026-11-20
+
+  - name: t_inimigos_max
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Inimigos e intents quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 8
+    unit: segundos em 1x   # encenação do turno inimigo inteiro; só apresentação, a Simulação não muda; golpe na party nunca sobreposto
+    added: 2026-11-19
+    revised: 2026-11-20
+
+  - name: t_reacao_chefe_max
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 4
+    unit: segundos em 1x   # teto da reação do chefe que percebeu o chute (F4); só apresentação
+    added: 2026-11-20
+    revised: ""
+
+  - name: andares_por_masmorra
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Mapa da masmorra quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 3
+    unit: andares   # cada um com um chefe, mais a batalha do chefe final
+    added: 2026-11-19
+    revised: ""
+
+  - name: chute_cargas_por_andar
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Habilidades pós-rolagem quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 1
+    unit: carga   # CARGAS_POR_ANDAR: valor da recarga e máximo; invariante = 1 (4ª rodada); recarga (carga = valor, não soma, evento carga_recarregada) ao entrar no 1º nó do andar, na batalha do chefe final e ao ganhar a habilidade; RECARGA_CHEFE_FINAL removido
+    added: 2026-11-19
+    revised: 2026-11-20
+
+  - name: chute_chance_rerrolar
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Habilidades pós-rolagem quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.6
+    unit: probabilidade por dado da mesa   # no data file em bp inteiro: CHUTE_CHANCE_BP = 6000; 1 sorteio de decisão (RNG F2, n = 10000) + 1 de face (se rerrola) em combate.faces, dado a dado: jogados na ordem da mesa, depois as invocações (também quicam, decisão 2026-11-20); carga máx. 1, recarrega (não soma); todo chute gasta a carga; desesperado só no chefe (em mob é reroll sem risco)
+    added: 2026-11-18
+    revised: 2026-11-20
+
+  - name: t_chute_max
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 1.0
+    unit: segundos em 1x   # rerrolagem encenada do chute (F4, Game Feel); só apresentação
+    added: 2026-11-20
+    revised: ""
+
+  - name: t_anulacao_max
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 1.5
+    unit: segundos em 1x   # do apagar da luz até seguir para os inimigos, sem a reação do chefe (F4); só apresentação
+    added: 2026-11-20
+    revised: ""
+
+  - name: t_desconfianca_max
+    status: active
+    source: design/gdd/turno.md   # provisório: passa ao GDD de Chefes quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 3
+    unit: segundos em 1x   # fala de desconfiança do chefe no chute não percebido, antes da cascata (regra 12.8, F4); só apresentação
+    added: 2026-11-20
+    revised: ""
+
+  - name: entrada_ignorada_ms
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 150
+    unit: ms inteiros   # ENTRADA_IGNORADA_MS: guarda de Confirmar e do clique no Seguir depois de dados_parados e de despausar; conta no acumulador do timer; Chutar sem guarda; invariante 0 ≤ x ≤ J_ms / 2; faixa segura 100-300
+    added: 2026-11-22
+    revised: ""
+
+  - name: tick_max_ms
+    status: active
+    source: design/gdd/turno.md
+    referenced_by:
+      - design/gdd/turno.md
+    value: 100
+    unit: ms inteiros por quadro   # TICK_MAX_MS: teto por quadro do timer da janela, excedente descartado; invariante 50 ≤ x ≤ J_ms; faixa segura 50-250
+    added: 2026-11-22
+    revised: ""
+
+  - name: t_rolagem
+    status: active
+    source: design/gdd/game-concept.md   # provisório: passa ao GDD de Dados e rolagem encenada quando existir
+    referenced_by:
+      - design/gdd/turno.md
+    value: 1.6
+    unit: segundos em 1x   # T_ROLAGEM: encenação da rolagem; referência do Turno F4, sem invariante no Turno
+    added: 2026-11-22
+    revised: ""
+
+  - name: t_inicio
+    status: active
+    source: design/gdd/bolsa-e-instancias-de-dado.md   # Game Feel: saque do turno seguinte
+    referenced_by:
+      - design/gdd/turno.md
+    value: 0.6
+    unit: segundos em 1x   # saque e intenções do turno seguinte; referência do Turno F4, sem invariante no Turno
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_par
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 5
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_dois_pares
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 10
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_trinca
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 15
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_full_house
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 20
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_tres_pares
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 20   # era 30; 20 é o maior valor em que a garantia de F1 vale sem aumentos (invariante 6)
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: 2026-11-24
+
+  - name: bonus_quadra
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+      - design/gdd/racas.md   # topo do Humano (p4: quadra garantida)
+    value: 30
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_duas_trincas
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 40
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: bonus_legiao
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 55
+    unit: dano total por combo
+    added: 2026-11-22
+    revised: ""
+
+  - name: passo_legiao
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+    value: 11
+    unit: dano por dado acima de 5 na Legião
+    added: 2026-11-22
+    revised: ""
+
+  - name: sequencia_minimo
+    status: active
+    source: design/gdd/combos.md
+    referenced_by:
+      - design/gdd/combos.md
+      - design/gdd/turno.md
+    value: 3
+    unit: valores diferentes consecutivos   # não é knob (decisão 2026-11-22)
+    added: 2026-11-22
+    revised: ""
+
+  - name: patamar_minimo
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    value: 2
+    unit: dados do mesmo naipe na jogada   # padrão; cada naipe pode ter o seu (Humano 3)
+    added: 2026-11-26
+    revised: 2026-11-26
+
+  - name: patamar_maximo
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+      - design/gdd/definicao-de-dados.md   # l.307: teto do naipe (4)
+    value: 4
+    unit: dados (teto do naipe)
+    added: 2026-11-26
+    revised: ""
+
+  - name: fator_decrescente
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    value: 0.5
+    unit: fração do ganho do patamar 3 que o 4 pode acrescentar
+    added: 2026-11-26
+    revised: ""
+
+  - name: v4_maximo
+    status: active
+    source: design/gdd/racas.md
+    referenced_by:
+      - design/gdd/racas.md
+    value: 15
+    unit: valor médio (dano + cura + escudo) do patamar 4, perfil decrescente   # faixa 10-20, provisório
+    added: 2026-11-26
+    revised: ""
 
 # Example:
 #

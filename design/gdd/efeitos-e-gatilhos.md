@@ -108,9 +108,22 @@ Question.
 **Gatilhos e passivos**
 
 5. Um **gatilho** é um tipo de evento do log mais um filtro opcional. Lista inicial do MVP: início e
-   fim do turno; saque, descarte e troca; dado jogado, dado rolou, crítico, falha; combo formado,
-   patamar de raça; dano causado e recebido, cura, escudo; inimigo derrotado; início e fim da
-   batalha; entrar no nó, comprar. O catálogo completo é do ADR.
+   fim do turno; fim da jogada; ao resolver a jogada (evento `jogada_resolvida`); saque, descarte
+   e troca; dado jogado, dado rolou, crítico, falha; combo formado, patamar de raça; dano causado
+   e recebido, cura, escudo; inimigo derrotado; início e fim da batalha; entrar no nó, comprar. O
+   catálogo completo é do ADR.
+   - **Fim da jogada** e **fim do turno** são momentos diferentes (GDD do Turno, regra 1): a
+     jogada termina quando a cascata acaba ou a jogada é anulada; o turno termina depois das
+     ações dos inimigos, quando o escudo expira.
+   - Os gatilhos gerados por `jogar_dados` ("dado jogado", "dado rolou", "crítico", "falha")
+     esperam numa fila de gatilhos adiados até a cascata, e a rerrolagem de um chute substitui os
+     do valor antigo. Numa jogada anulada por um chute percebido, nenhum gatilho da jogada
+     dispara, nem "fim da jogada" nem "ao resolver a jogada" (GDD do Turno, regra 12.7).
+   - **Mais de um disparo por evento:** o gatilho "combo formado" filtrado por par, trinca ou quadra
+     pode disparar a mesma reação mais de uma vez para um só evento (GDD de Combos, regra 16:
+     dois pares disparam o perk de par 2×). Cada disparo é uma reação: confere a condição (regra 7)
+     e conta em `TETO_GATILHOS`. Os N disparos são consecutivos, na posição da reação (regra 11), e
+     os que faltam não iniciam se o teto for atingido.
 6. Um **passivo** vale enquanto ativo. Ele é aplicado no cálculo do valor que modifica e **gera um
    evento** ("D4 +1 (perk X)"). Vários passivos sobre o mesmo valor aplicam na ordem de posição
    (regra 11).
@@ -245,7 +258,7 @@ The chave_de_ordem formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | grupo | int | 1 a 6 | constant | regra 11: 1 modificador de chefe, 2 dados na mesa, 3 raças, 4 perks, 5 modificadores do jogador, 6 inimigos |
-| posição | int | 0 a n−1 | calculated | lugar na mesa ou na barra (esquerda → direita); raças pela ordem do patamar; inimigos pela ordem da batalha |
+| posição | int | 0 a n−1 | calculated | lugar na mesa ou na barra (esquerda → direita); raças pela posição do dado mais à esquerda de cada raça (GDD de Raças, regra 12); inimigos pela ordem da batalha |
 | índice_no_dono | int | 0 a k−1 | data file | ordem de definição dentro do dono (face, classe, encantamento) |
 
 **Output Range:** ordem total, sem empates.
@@ -351,8 +364,9 @@ Sorteios das ações usam os streams do RNG **pela Simulação**, sem dependênc
 | Classes, Raças (patamares), Perks, Modificadores, Habilidades pós-rolagem | peças do catálogo para escrever o conteúdo; barras reordenáveis (perks, modificadores) | hard |
 | Inimigos e intents, Chefes | peças; regra de inimigo sem laço; ×0 de chefe nunca na jogada inteira | hard |
 | Consumíveis (Bolsa), NPCs de melhoria (encantamentos), Eventos e taverna | peças para efeitos de uso, de encantamento e de nó | hard |
-| Turno | ordem dos dados escolhida em `jogar_dados` (regra 16) | hard |
+| Turno | ordem dos dados escolhida em `jogar_dados` (regra 16); momentos dos gatilhos "início do turno", "fim da jogada", "ao resolver a jogada" e "fim do turno"; fila de gatilhos adiados e anulação (GDD do Turno, regras 1 e 12.7; regra 5 deste GDD) | hard |
 | Rolagem | ações rerrolar, rolagem extra e mudar face; gatilhos "dado rolou", "crítico" e "falha"; `chave_de_ordem` | hard |
+| Combos | gatilho "combo formado"; ordem das reações. Somar, multiplicar e os passivos **não** mudam o valor que os combos leem (GDD de Combos, regra 2) | soft |
 | Apresentação da cascata, HUD de combate | `efeito_disparou` e o texto gerado das peças | hard |
 | Lore, textos e localização | chaves `tr()` das peças | soft |
 | Simulador de balanceamento | conteúdo combinável por peças | soft |
@@ -510,7 +524,7 @@ mesmo arranjo dá sempre a mesma sequência (critério 13).
 |---|---|---|---|
 | 1 | Como um efeito vira dados (`Resource`, tabela, script); despacho iterativo de gatilhos; catálogo completo de peças | technical-director (ADR com a Simulação) | antes do código do T0 |
 | 2 | Prévia da ordem antes de jogar (sequência sem números)? | UX (HUD de combate) | GDD da HUD |
-| 3 | Ordem entre várias raças que atingem patamar ao mesmo tempo | GDD de Raças | no GDD de Raças |
-| 4 | Dados podem ser reordenados depois de rolar (habilidades pós-rolagem)? | GDD do Turno | no GDD do Turno |
+| 3 | ~~Ordem entre várias raças que atingem patamar ao mesmo tempo~~ Resolvida 2026-11-26 (GDD de Raças, regra 12 e F4): pela posição do dado mais à esquerda de cada raça | — | — |
+| 4 | ~~Dados podem ser reordenados depois de rolar (habilidades pós-rolagem)?~~ Resolvido 2026-11-18 (GDD do Turno, regra 6): não; a ordem fica fixa até o fim da jogada, inclusive depois de um chute | — | — |
 | 5 | Quantos espaços têm as barras de perks e de modificadores? | GDDs de Perks e Modificadores | nos GDDs deles |
 | 6 | Quais conteúdos usam × e ×0, e com que raridade? | GDDs de Perks, Modificadores, Inimigos | nos GDDs deles |

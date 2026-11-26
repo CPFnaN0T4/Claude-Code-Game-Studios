@@ -10,9 +10,10 @@
 ## Overview
 
 Grupo de Dados é um roguelike de construção de bolsa de dados. A party vive em dados que o
-jogador saca de uma bolsa como um baralho (mão de 6, 1 descarte e troca, joga 4), rola e
+jogador saca de uma bolsa como um baralho (saca 6, troca até 2, joga até 4), rola e
 resolve numa cascata de combos de poker, sequências, classes e raças. Uma run é uma masmorra
-de 6-8 batalhas com um evento entre cada uma (lojas, NPCs, taverna) e termina num chefe.
+de 3 andares; cada andar tem batalhas com um evento entre cada uma (lojas, NPCs, taverna) e um
+chefe de andar, e a run termina no chefe final.
 O jogo precisa de quatro grupos de sistemas:
 
 **Fundação técnica (1-4).** Definição de dados, RNG por stream, simulação headless com log de
@@ -50,10 +51,10 @@ de entrada e as chaves de texto `tr()`, que entram desde o início.
 | 3 | Simulação e log de eventos (inferred) | Core | MVP | Designed | design/gdd/simulacao-e-log-de-eventos.md | RNG e seeds, Save/Load (save mínimo no MVP), Definição de dados (soft) |
 | 4 | Efeitos e gatilhos (inferred) | Core | MVP | Designed | design/gdd/efeitos-e-gatilhos.md | Simulação e log de eventos, Definição de dados |
 | 5 | Bolsa e instâncias de dado | Gameplay | MVP | In Review | design/gdd/bolsa-e-instancias-de-dado.md | Definição de dados, RNG e seeds, Simulação e log de eventos |
-| 6 | Turno | Gameplay | MVP | Not Started | — | Simulação e log de eventos, Bolsa e instâncias de dado, Rolagem, Habilidades pós-rolagem |
+| 6 | Turno | Gameplay | MVP | Approved | design/gdd/turno.md (ACs: design/gdd/turno-acs.md; apresentação: design/gdd/turno-apresentacao.md) | Simulação e log de eventos, Bolsa e instâncias de dado, Rolagem, Habilidades pós-rolagem (soft), Efeitos e gatilhos, Cascata, Inimigos e intents, Chefes e batalha final (soft: percepção do chute), Mapa da masmorra (soft: andar) |
 | 7 | Rolagem | Gameplay | MVP | Designed | design/gdd/rolagem.md | Definição de dados, RNG e seeds, Simulação e log de eventos |
-| 8 | Combos (mãos de poker e sequências) | Gameplay | MVP | Not Started | — | Rolagem |
-| 9 | Raças (naipes) | Gameplay | MVP | Not Started | — | Definição de dados, Efeitos e gatilhos |
+| 8 | Combos (mãos de poker e sequências) | Gameplay | MVP | Approved | design/gdd/combos.md | Rolagem, Definição de dados, Simulação e log de eventos, Turno (momentos; ciclo de interface via Cascata), Efeitos e gatilhos (soft) |
+| 9 | Raças (naipes) | Gameplay | MVP | In Review | design/gdd/racas.md | Definição de dados, Efeitos e gatilhos, Turno (jogar_dados, fila adiada), Simulação, Rolagem (arma do Orc); Combos (soft: posição, BONUS[quadra]) |
 | 10 | Cascata (inclui crítico) | Gameplay | MVP | Not Started | — | Efeitos e gatilhos, Rolagem, Combos, Raças (naipes), Classes, Definição de dados |
 | 11 | Inimigos e intents | Gameplay | MVP | Not Started | — | Definição de dados, Simulação e log de eventos, Efeitos e gatilhos |
 | 12 | Combate (HP persistente, vitória e derrota) | Gameplay | MVP | Not Started | — | Turno, Cascata, Inimigos e intents, Definição de dados, Simulação e log de eventos |
@@ -153,21 +154,20 @@ de entrada e as chaves de texto `tr()`, que entram desde o início.
    instância é definição + melhorias + encantos + classe trocada.
 2. Rolagem — depends on: Definição de dados, RNG e seeds, Simulação. Entrega faces cruas e a
    marca de crítico; não aplica o crítico.
-3. Combos — depends on: Rolagem. Mãos de poker e sequências de 3+ sobre as faces roladas.
-4. Raças (naipes) — depends on: Definição de dados. Patamares 2/3/4 e retorno decrescente; raças nunca mudam faces.
+3. Combos — depends on: Rolagem, Definição de dados, Simulação, Turno (momentos), Efeitos (soft). Mãos de poker e sequências de 3+ sobre as faces roladas.
+4. Raças (naipes) — depends on: Definição de dados, Efeitos e gatilhos, Turno (jogar_dados, fila adiada), Simulação; Combos (soft). Patamares 2/3/4 e retorno decrescente; raças nunca mudam faces; invocações não contam.
 5. Habilidades pós-rolagem — depends on: Efeitos e gatilhos, Rolagem.
 6. Turno — depends on: Simulação, Bolsa, Rolagem, Habilidades pós-rolagem. Orquestra saque,
    descarte e troca, rolagem, habilidades e cascata.
 7. Cascata — depends on: Efeitos e gatilhos, Rolagem, Combos, Raças, Classes, Definição de
-   dados. Bônus por dado (cada dado recebe só os combos e naipes de que participa, em qualquer
-   canal); multiplicador único só via perk, modificador ou condição; depois o crítico.
+   dados. Bônus de combo: total em dano. Bônus de naipe: por dado, em qualquer canal; multiplicador único só via perk, modificador ou condição; depois o crítico.
 8. Inimigos e intents — depends on: Definição de dados, Simulação, Efeitos e gatilhos.
 9. Combate — depends on: Turno, Cascata, Inimigos e intents. HP compartilhado e persistente.
 10. Chefes e batalha final — depends on: Efeitos e gatilhos, Inimigos, Combate. O modificador
     do chefe altera regras via efeitos, não por código especial no combate.
 11. Perks — depends on: Efeitos e gatilhos, Cascata.
-12. Modificadores — depends on: Efeitos e gatilhos, Turno, Combos, Cascata. Turno e Combos
-    expõem parâmetros de regra (tamanho da jogada, full house) que efeitos podem alterar.
+12. Modificadores — depends on: Efeitos e gatilhos, Turno, Combos, Cascata. O Turno expõe o
+    tamanho da jogada, e Combos expõe só os valores dos bônus, que efeitos podem aumentar.
 13. Classes — depends on: Definição de dados, Efeitos e gatilhos. Padrão de faces por tipo
     (D4/D6/D10/D20), faces que mudam por condição, gatilhos (ex.: druida e necromante criam
     invocações); algumas classes também são naipe.
@@ -301,10 +301,10 @@ Nenhuma no grafo final. Três foram quebradas com contrato:
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 39 |
-| Design docs started | 6 |
+| Design docs started | 9 |
 | Design docs reviewed | 0 |
-| Design docs approved | 0 |
-| MVP systems designed | 6/27 |
+| Design docs approved | 2 |
+| MVP systems designed | 9/27 |
 | Vertical Slice systems designed | 0/8 |
 
 ---

@@ -51,8 +51,8 @@ a tensão entre o "pensar" e o "explodir".
    - **Pilar 2:** *"Todo turno entrega os três tempos: escolha tática, rolagem tensa e cascata de
      recompensa."*
    - **Exige:**
-     - **Prender a atenção:** antes de rolar, o jogador sabe o que cada face significaria para os
-       combos, e as rolagens têm apostas diferentes entre si. O spike mostrou que 20 rolagens
+     - **Prender a atenção:** antes de rolar, o jogador pode ver as faces atuais de cada dado que
+       seleciona, e as rolagens têm apostas diferentes entre si. O spike mostrou que 20 rolagens
        neutras ficam indistintas.
      - **Consistência:** toda rolagem segue as mesmas regras e o mesmo ritmo. O resultado é
        decidido e gravado antes da encenação, a encenação nunca mente, e recarregar não muda nada.
@@ -139,15 +139,15 @@ a tensão entre o "pensar" e o "explodir".
 
 **O que a Rolagem expõe**
 
-13. Antes de rolar, a Rolagem expõe as faces atuais e as marcas de cada dado da mesa. O HUD usa isso
-    para a prévia: "o que cada face significaria". A prévia em si é dos Combos e do HUD.
+13. Antes de rolar, a Rolagem expõe as faces atuais e as marcas de cada dado selecionado. O HUD usa
+    isso para mostrar as faces de cada dado, sem calcular combos possíveis (GDD de Combos).
 
 ### States and Transitions
 
 | Estado do dado na mesa | Entra por | Sai para |
 |---|---|---|
 | Não rolado | jogado na mesa; invocação criada | Rolado (regra 3) |
-| Rolado | sorteio; rerrolar; rolagem extra | Rolado (rerrolar ou extra); Lido (a Cascata começa) |
+| Rolado | sorteio; rerrolar; rolagem extra | Rolado (rerrolar ou extra); Lido (os Combos fazem a avaliação única, depois da fila de gatilhos adiados; Combos, regra 3) |
 | Lido | os Combos e a Cascata leem o valor final | Fim do turno (Bolsa, regra 16) |
 
 Transições inválidas:
@@ -338,8 +338,9 @@ perks e encantamentos precisam respeitar:
 
 ## UI Requirements
 
-- **Antes de rolar:** a prévia mostra, para cada dado da mesa, as faces possíveis e quais delas
-  fechariam um combo. Os Combos calculam e o HUD mostra.
+- **Antes de rolar:** a prévia mostra todas as faces atuais de cada dado que o jogador seleciona, e
+  identifica as modificadas sem depender só de cor. Não mostra combos possíveis nem chances (GDD de
+  Combos).
 - **Depois de rolar:** o valor final, o símbolo de marca e, se houve rolagem extra, a soma. Numa
   rerrolagem, o valor anterior aparece riscado.
 - **Acessibilidade:** nada só por cor. O crítico e a falha usam símbolo, e os números são legíveis.
@@ -356,7 +357,8 @@ perks e encantamentos precisam respeitar:
 | Simulação e log de eventos | Regras 1, 7, 8, 10; Edge Cases | `jogar_dados`, eventos, F3, F4 | existe |
 | Bolsa e instâncias de dado | Regras 1, 3; Edge Cases | instância, mesa, fim do turno | existe |
 | Efeitos e gatilhos | Regras 2, 7, 9, 10 | `chave_de_ordem`, gatilhos, ações. **Ajustar:** citar a Rolagem; acrescentar "rolagem extra" à ação 8 | existe; precisa de ajuste |
-| Combos, Cascata, Habilidades pós-rolagem | Regras 4, 9, 12, 13 | valor final, marca, rerrolar, prévia | GDDs ainda não existem |
+| Combos, Cascata, Habilidades pós-rolagem | Regras 4, 9, 12 | valor final, marca, rerrolar | Combos em design; os outros ainda não existem |
+| HUD de combate | Regra 13 | prévia das faces de cada dado | GDD ainda não existe |
 | Dados e rolagem encenada | Visual/Audio; Game Feel; AC 19 | encenação, tempos, câmera lenta e isca | GDD ainda não existe |
 | game-concept.md e spike | Player Fantasy; Game Feel | Pilar 2, ~1,6 s, 1x/2x/3x, 0/800 divergências (`prototypes/rolagem-de-dados-3d/REPORT.md`) | existe |
 
@@ -429,7 +431,8 @@ Tipos: **[Auto]** teste unitário automatizado; **[Integ]** teste de integraçã
 | # | Pergunta | Dono | Resolver até |
 |---|---|---|---|
 | 1 | Câmera lenta e zoom no crítico, e a isca: regra de frequência, duração e gatilho | GDD de Dados e rolagem encenada | antes do GDD #26 |
-| 2 | Formato exato da prévia "o que cada face significaria" | GDDs de Combos e HUD | antes do HUD |
+| 2 | ~~Formato exato da prévia "o que cada face significaria"~~ Resolvido (2026-11-22): só as faces de cada dado selecionado, sem combos. O layout é da HUD | GDD da HUD | — |
 | 3 | Atualizar o GDD de Efeitos: citar a Rolagem e acrescentar "rolagem extra" à ação 8 | usuário | fim deste GDD |
 | 4 | Conferir as diretrizes (crítico ≤ n/2; rolagem extra ≤ n/4) no conteúdo | GDDs de Perks, Classes e NPCs | em cada um |
 | 5 | Velocidade da rolagem (1x/2x/3x) e da cascata (1x/2x/4x): um controle ou dois? | GDDs #26 e #27 | antes do HUD |
+| 6 | **Decisão do usuário (2026-11-24), texto pendente:** um rerrolar pedido por efeito depois da avaliação dos combos (dado em Lido; Combos, regra 3) **soma** a face nova ao valor atual, em vez de substituir; antes da avaliação, continua substituindo (regra 9). Falta reescrever as regras 9 e 11, a transição Lido → Lido, a F2 e os ACs 10 e 12 (face, canal e marca do valor somado; crítico na face nova; log). Os combos não mudam (Combos, regra 4) | usuário; revisão da Rolagem | antes dos épicos de Rolagem |

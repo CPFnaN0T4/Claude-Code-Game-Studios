@@ -114,9 +114,9 @@ jogador.
 
    | Stream | Escopo | Usado por |
    |---|---|---|
-   | `combate.ia` | um por nó de batalha | intenções e ações aleatórias dos inimigos, composição da primeira leva de inimigos |
+   | `combate.ia` | um por nó de batalha | intenções e ações aleatórias dos inimigos, composição da primeira leva de inimigos, percepção do chute pelo chefe (GDD do Turno, regra 12) |
    | `combate.bolsa` | um por nó de batalha | embaralhar a bolsa e reembaralhar a pilha de descarte |
-   | `combate.faces` | um por nó de batalha | face rolada de cada dado (inclui rerrolagens e invocações) |
+   | `combate.faces` | um por nó de batalha | face rolada de cada dado (inclui rerrolagens e invocações); sorteio de decisão "rerrola ou não" de cada dado no chute (GDD do Turno, regra 12.3) |
    | `combate.ondas` | um por nó de batalha | composição de cada onda seguinte (batalha final) |
    | `loja` | um por nó de loja | estoque da loja |
    | `drop` | um por nó de batalha | drop de consumível, recompensa de chefe, ofertas pós-batalha (dados, perks) |
@@ -134,7 +134,11 @@ jogador.
    - **Batalha:** ao entrar, `combate.ia` sorteia a composição da primeira leva. Em cada turno N,
      na ordem: (1) `combate.ia` sorteia as intenções do turno N, que o jogador vê antes de agir;
      (2) `combate.bolsa` embaralha, se preciso, e o jogador saca; (3) `combate.faces` rola cada
-     dado jogado. Cada nova onda sorteia sua composição em `combate.ondas` quando começa.
+     dado jogado e depois cada invocação da mesa (Rolagem, regra 2); (4) se o jogador chuta a mesa, `combate.faces` faz, dado a dado (jogados na
+     ordem da mesa, depois as invocações), o sorteio de decisão e, se rerrola, o de face; (5) com
+     chefe vivo, `combate.ia` faz um sorteio de percepção (GDD do Turno, regras 12.3 e 12.4).
+     Depois vêm as intenções do turno N+1. Cada nova onda sorteia sua composição em
+     `combate.ondas` quando começa.
    - **Evento, taverna e NPC:** ao entrar, o stream do nó sorteia **todas as ofertas** (ex.: as X
      melhorias aleatórias) e o jogo salva. Depois, cada rolagem que resolve o evento usa o próximo
      valor do mesmo stream, sorteando uma face do dado escolhido (F2).

@@ -27,7 +27,7 @@ adquirida ou trocada.
 
 Na batalha, o jogador saca 6 dados por turno. Perks e modificadores podem aumentar o saque, mas a
 mão guarda no máximo 8, e o excesso é descartado pelo jogador. Depois ele troca até 2 dados de uma
-vez e joga 4. Tudo o que foi jogado, descartado ou ficou na mão vai para a pilha de descarte, exceto
+vez e joga até 4. Tudo o que foi jogado, descartado ou ficou na mão vai para a pilha de descarte, exceto
 os consumíveis jogados, que saem da run. A pilha volta embaralhada para a bolsa só quando a bolsa
 esvazia.
 
@@ -201,12 +201,15 @@ Rolagem, da Cascata e da apresentação.
     - **Intencional:** com pool 10 e saque alto, os dados descartados por excesso podem ser os
       únicos fora da mão e voltar no saque da troca. Os gatilhos "ao ser sacado" deles disparam de
       novo, porque é um saque novo.
-15. **Jogar.** Os dados escolhidos vão da mão para a mesa. A quantidade é do Turno (4). Um
+15. **Jogar.** Os dados escolhidos vão da mão para a mesa. A quantidade é do Turno: de
+    `JOGAR_MIN` a `JOGAR_MAX` (hoje 1 a 4; Turno, F1). Um
     consumível ocupa 1 desses espaços, fica gasto ao entrar na mesa e sai da run quando a jogada
-    resolve (fim da cascata) ou a batalha acaba (regra 10). As invocações entram na mesa por efeito, não pela
+    resolve (evento `jogada_resolvida`: fim da cascata, ou jogada anulada por um chute percebido,
+    Turno regra 12.7) ou a batalha acaba (regra 10). As invocações entram na mesa por efeito, não pela
     Bolsa.
-16. **Fim do turno.** Os dados da mesa e os que ficaram na mão vão para a pilha de descarte. As
-    invocações seguem a própria duração.
+16. **Fim do turno.** Aqui, "fim do turno" é o **fim da jogada** do Turno (Turno, regra 1),
+    antes do turno inimigo. Os dados da mesa e os que ficaram na mão vão para a pilha de descarte. As
+    invocações não vão para o descarte: seguem a própria duração (Turno, regra 14).
 17. **Fim da batalha.** A bolsa de batalha, a mão, a mesa e a pilha de descarte voltam todas para a
     bolsa da run, também quando a batalha acaba no meio do turno ou da cascata. Consumíveis já
     jogados (na mesa, resolvidos ou não) não voltam e saem da run. Um descarte de excesso ou uma
@@ -818,7 +821,7 @@ Identity Anchor). Revisar com o `/art-bible`.*
 | Simulação e log de eventos | Regra 19; Dependencies | dona do estado; eventos; consumíveis fazem parte da bolsa (regra 1 já ajustada) | existe |
 | Efeitos e gatilhos | Edge Cases; AC 21 | gatilho "ao ser sacado" | existe |
 | Rolagem | Regras 10, 15, 16 | dados da mesa; consumível sai quando a jogada resolve (fim da cascata) | existe; cita a Bolsa |
-| Turno | Regras 12, 14-16 | quando sacar, descartar o excesso, trocar e jogar; jogar 4 | GDD ainda não existe |
+| Turno | Regras 12, 14-16 | quando sacar, descartar o excesso, trocar e jogar; jogar 4; consumível gasto também na jogada anulada | existe (`design/gdd/turno.md`); cita a Bolsa |
 | Ouro, lojas e recompensas | Regras 7, 8, 10; Dependencies | preços; venda < compra; visita; requisitos de entrada | GDD ainda não existe |
 | Mapa | Dependencies | mínimo de nós que mudam a bolsa | GDD ainda não existe |
 | Eventos e taverna | Regra 9; Edge Cases | sacrifício, destruição, fusão e herança | GDD ainda não existe |

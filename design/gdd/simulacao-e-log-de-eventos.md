@@ -31,7 +31,7 @@ O resto do jogo conversa com a Simulação de duas formas:
   determinística**, com os sorteios vindo só dos streams do RNG. Se for inválido, ela o recusa sem
   mudar nada.
 - **Eventos (saída).** Cada mudança causada por um comando vira um **evento** no **log de
-  eventos**, em ordem: "dado X rolou 5", "combo de par: +4", "inimigo perdeu 12 HP". Dados
+  eventos**, em ordem: "dado X rolou 5", "combo de par: +5", "inimigo perdeu 12 HP". Dados
   encenados, cascata, HUD e áudio leem **só o log** e encenam o que já foi decidido. Eles nunca
   leem o estado ao vivo e nunca o alteram ("a simulação decide, a apresentação encena").
 
@@ -92,7 +92,8 @@ Question 4 do RNG). A Simulação produz o log; mostrar o log ao jogador é da U
    - instâncias de dado e invocações;
    - HP da party, ouro e perks (consumíveis são instâncias da bolsa, fora da contagem: GDD da Bolsa);
    - inimigos, intenções e turno atual;
-   - estoque e ofertas do nó atual.
+   - estoque e ofertas do nó atual;
+   - contadores de combos por tipo da run (retrospecto; GDD de Combos, regra 15).
 
    Nenhum outro sistema guarda uma cópia que possa mudar.
 2. O estado é **só dados**, sem referências a cena, nó da engine ou recurso carregado, e pode ser
@@ -101,12 +102,17 @@ Question 4 do RNG). A Simulação produz o log; mostrar o log ao jogador é da U
 **Comandos**
 
 3. **Toda mudança de estado entra por um comando.** Há três tipos:
-   - **do jogador:** `trocar(dados)` (0 até o limite de troca, simultânea; GDD da Bolsa, regra 14), `jogar_dados`, `usar_habilidade`, `encerrar_turno`,
+   - **do jogador:** `trocar(dados)` (0 até o limite de troca, simultânea; GDD da Bolsa, regra 14), `jogar_dados`, `usar_habilidade`, `seguir` (fecha a janela pós-rolagem; GDD do Turno, regra 9),
      `comprar`, `vender`, `escolher_oferta`, `rolar_resolucao`, `ir_para_no`, `abandonar_run`;
-   - **de sistema:** `iniciar_run`, `entrar_no`, `carregar`;
+   - **de sistema:** `iniciar_run`, `entrar_no`, `carregar`, `conceder_habilidade(habilidade_id)`
+     (GDD do Turno, regra 9a). O `seguir` que o carregador envia ao retomar um save com a janela
+     aberta é um comando do jogador com `origem` = `retomada` (GDD do Turno, regra 11; regra 15);
+     ele só é enviado depois de `carregar` terminar;
    - **filhos:** emitidos por efeitos durante a resolução de outro comando (regra 8).
 
-   A lista completa e os parâmetros de cada comando são do ADR e de cada GDD dono.
+   A lista completa e os parâmetros de cada comando são do ADR e de cada GDD dono. O mesmo vale
+   para os eventos: os do turno (`janela_aberta`, `carga_recarregada`, `percepcao_chute`,
+   `jogada_resolvida`) estão na tabela "Eventos do Turno" do GDD do Turno.
 4. **Ciclo de um comando**, sempre nesta ordem:
    1. **receber**;
    2. **validar**;
@@ -132,13 +138,16 @@ Question 4 do RNG). A Simulação produz o log; mostrar o log ao jogador é da U
    comando filho. Ele é resolvido **dentro do comando pai, antes do save**. A ordem entre filhos e o
    limite de recursão são do GDD de **Efeitos e gatilhos**. Um filho inválido (ex.: curar com HP
    cheio) é **pulado**, registrado no log de desenvolvimento, e o pai continua.
-9. **Turno do inimigo.** `encerrar_turno` resolve num único comando:
-   1. o fim do turno do jogador;
+9. **Turno do inimigo.** `encerrar_turno` é uma etapa interna, não um comando do jogador: roda
+   dentro do comando que termina a jogada (`jogar_dados` sem janela, `seguir` ou
+   `usar_habilidade`; GDD do Turno, regras 2 e 15), nesta ordem:
+   1. o fim do turno do jogador (o "fim da jogada" do Turno);
    2. a checagem de vitória ou derrota (se todos os inimigos caíram, a batalha acaba aqui);
    3. as ações dos inimigos **ainda vivos**, na ordem da batalha;
    4. a checagem de vitória ou derrota;
-   5. o início do turno seguinte: intenções sorteadas em `combate.ia`, depois embaralhar se
-      preciso, depois o saque (RNG, regra 8).
+   5. o início do turno seguinte, na ordem da regra 4 do GDD do Turno: nova onda, durações,
+      intenções sorteadas em `combate.ia`, embaralhar se preciso e sacar (RNG, regra 8), e os
+      gatilhos "início do turno".
 
    Os dados do jogador resolvem antes dos inimigos, e um inimigo derrotado nessa resolução não age
    no turno. **A derrota vence o empate:** se, numa checagem, a party está com 0 HP, é derrota,
@@ -156,6 +165,12 @@ Question 4 do RNG). A Simulação produz o log; mostrar o log ao jogador é da U
 12. **Todo sorteio gera um evento** com stream, posição e resultado, incluindo o embaralhamento. A
     apresentação escolhe o que mostrar, mas toda rolagem que decide algo para o jogador está no log
     (Player Fantasy 2).
+    - **Exceção: sorteio selado.** O sorteio de percepção do chute (GDD do Turno, regras 12.4 e
+      12.5) é **selado**. O evento de sorteio dele, com o `u_percepcao` e o `p_bp`, vai só para o
+      log de desenvolvimento (regra 15). No lote e no log do nó aparece só o evento
+      `percepcao_chute{percebido, intensidade}`. O replay continua determinístico: o estado do
+      stream avança igual e vai para o save (RNG, regra 13), e o replay (regra 16) compara o log de
+      desenvolvimento, que tem o sorteio.
 13. Cada evento tem um **número sequencial na run**. Os eventos de um comando formam um **lote**,
     entregue à apresentação de uma vez e só depois de o save ser confirmado (RNG, regra 14).
 
@@ -166,7 +181,8 @@ Question 4 do RNG). A Simulação produz o log; mostrar o log ao jogador é da U
     que já foi visto. Ao sair do nó, o log do nó é descartado do save.
 15. **Log de desenvolvimento:** um arquivo por run, onde só se acrescenta. Ele contém:
     - as seeds, a versão do jogo e a fonte de entropia (RNG, regra 3);
-    - todos os comandos aceitos e recusados;
+    - todos os comandos aceitos e recusados, cada um com o campo `origem` (`jogador`, `sistema`
+      ou `retomada`, GDD do Turno, regra 11);
     - todos os eventos da run.
 
     O jogador nunca o vê.
@@ -271,6 +287,8 @@ The overkill formula is defined as:
 centenas de gatilhos.
 **Example:** uma build com um perk que se reativa a cada dano chega a 2000 gatilhos; a Simulação
 para de resolver gatilhos novos e emite `overkill`.
+**Emissão não é gatilho:** emitir um evento (ex.: `combo_formado`) não conta em
+`gatilhos_do_comando`; só as reações que ele dispara contam (GDD de Combos, regra 12).
 
 Um laço infinito **não é bug: é recompensa** (decisão do usuário, 2026-11-11). Ao bater o teto
 **em combate, num comando do jogador**:
@@ -278,7 +296,8 @@ Um laço infinito **não é bug: é recompensa** (decisão do usuário, 2026-11-
 1. Nenhum gatilho novo é resolvido.
 2. A Simulação emite o evento `overkill`.
 3. Cada alvo que recebeu dano, cura ou escudo de um **gatilho de efeito do jogador** deste comando recebe aquele canal com
-   valor `TETO_NUMERICO` (F4). A cura não passa do HP máximo. O que um escudo exorbitante significa
+   valor `TETO_NUMERICO` (F4). Na cascata, esse valor vai ao acumulador da jogada e se aplica no fim
+   dela, junto com o resto (GDD de Combos, regra 10, Acumulador; decisão do usuário, 2026-11-25). A cura não passa do HP máximo. O que um escudo exorbitante significa
    depois do turno é do GDD de Combate.
 4. O comando segue normalmente: checagem de vitória, save, entrega do lote.
 
@@ -372,10 +391,11 @@ Serve só para o GDD de Save dimensionar a gravação a cada comando. Não é re
   começa, e então o overkill é aplicado (F3).
 - **If os alvos do laço já morreram quando o overkill dispara**: o evento `overkill` é emitido e não
   tem efeito; alvos mortos não recebem nada.
-- **If o overkill causa dano a um inimigo com 50 HP**: o evento leva o HP de 50 para 0 e também o
-  dano bruto (10^15), para a apresentação mostrar o número exorbitante.
+- **If o overkill causa dano a um inimigo com 50 HP**: na aplicação do fim da cascata (Combos,
+  regra 10), o HP vai de 50 para 0; o evento leva também o dano bruto (10^15), para a apresentação
+  mostrar o número exorbitante.
 - **If o laço vem de um efeito do jogador durante o turno inimigo** (ex.: perk de espinhos dentro de
-  `encerrar_turno`): conta como laço do jogador e gera overkill.
+  etapa interna do turno inimigo, regra 9): conta como laço do jogador e gera overkill.
 - **If ouro, dano, cura ou escudo bate em `TETO_NUMERICO`**: o valor trava no teto. O evento
   registra o valor depois do teto, e o excedente se perde sem erro (F4).
 
@@ -525,11 +545,13 @@ playtest, com evidência em `production/qa/evidence/`.
 
 **Turno, vitória e derrota (regra 9)**
 
-8. **[Auto]** **GIVEN** 2 inimigos e dados que matam o inimigo A, **WHEN** `encerrar_turno` resolve,
+8. **[Auto]** **GIVEN** 2 inimigos e dados que matam o inimigo A, **WHEN** o comando que termina a
+   jogada (`jogar_dados` sem janela) resolve,
    **THEN** só o inimigo B age **AND** o log tem um evento de intent descartado para A.
 9. **[Auto]** **GIVEN** a party com 3 HP e um dado com 5 de dano próprio que também mata o último
    inimigo, **WHEN** resolve, **THEN** o resultado é derrota.
-10. **[Auto]** **GIVEN** um turno sem vitória nem derrota, **WHEN** `encerrar_turno` resolve,
+10. **[Auto]** **GIVEN** um turno sem vitória nem derrota, **WHEN** o comando que termina a jogada
+    resolve,
     **THEN** os eventos seguem a ordem: fim do turno, checagem, ações dos inimigos, checagem,
     intents, embaralhamento (se houver), saque.
 

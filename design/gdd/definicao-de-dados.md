@@ -115,7 +115,7 @@ Cascata e da apresentação.
    |---|---|---|
    | herói | exatamente 1 | 0 ou 1 |
    | pet | 0 ou 1 | 0 ou 1 |
-   | invocação | 0 ou 1 | 0 ou 1 |
+   | invocação | 0 (GDD de Raças, regra 1; 2026-11-26) | 0 ou 1 |
    | consumível | 0 ou 1 | 0 ou 1 |
    | base | 0 | 0 |
 
@@ -144,7 +144,8 @@ Cascata e da apresentação.
     origem comum a todas as parties.
 13. **Invocação:** nunca está na bolsa. É **criada por um efeito** de outro dado ou perk e fica
     na mesa pelo número de turnos definido no campo **duração** (inteiro ≥ 1). Rola em cada
-    turno junto com os 4 jogados e **conta para tudo**: combos, sequências e naipes. Na prática
+    turno junto com os 4 jogados e conta para combos e sequências; não tem raça e nunca conta para
+    naipe de raça (GDD de Raças, regra 1; classe-naipe: GDD de Classes). Na prática
     é um 5º dado, e pode fechar full house sem modificador. Depois some.
 14. **Consumível:** está na bolsa como qualquer dado e ocupa **1 dos 4 espaços** da jogada. Rola
     normalmente e tem **uso único**: depois de jogado, sai da run. Fontes: lojas, feiras e
@@ -187,10 +188,10 @@ consumível usado) **não são deste sistema**. Eles pertencem à instância, na
 |---|---|---|
 | Bolsa e instâncias | o molde para criar a instância (`duplicate_deep()` no ADR); categoria para regras de uso único | Bolsa |
 | Rolagem | faces, valores, máximo e mínimo | Definição de dados |
-| Combos | valor e canal por face | Definição de dados |
+| Combos | valor das faces (o canal não muda o combo) | Definição de dados |
 | Raças (naipes) | raça de cada dado | Definição de dados |
 | Classes | id da classe; a classe fornece o padrão de faces por tipo, as faces condicionais e os gatilhos, e diz se também é naipe | Classes |
-| Cascata | canal por face. **Regra para o GDD da Cascata:** o bônus é **por dado**. Cada dado recebe só os bônus dos combos e naipes de que participa, em qualquer canal, inclusive consumíveis. Um **multiplicador único** (aplicado à jogada inteira) só existe quando um perk, modificador ou condição específica o cria. Fora disso, não existe multiplicador global | Cascata |
+| Cascata | canal por face. **Regra para o GDD da Cascata:** o bônus de **combo** é um total somado ao dano da jogada (GDD de Combos). O bônus de **naipe** vale **por dado** (cada dado recebe só os bônus dos naipes de que participa, em qualquer canal, inclusive consumíveis) **ou na jogada**, conforme a raça (GDD de Raças, regra 10). Um **multiplicador único** (aplicado à jogada inteira) só existe quando um perk, modificador ou condição específica o cria. Fora disso, não existe multiplicador global | Cascata |
 | Combate | canais `cura` e `escudo`. **Regra para o GDD de Combate:** escudo não acumula entre turnos, salvo perk ou modificador | Combate |
 | Efeitos e gatilhos | ids de efeito nas faces e o efeito que cria invocações | Efeitos e gatilhos (provisório: o molde guarda só o id, validado quando o catálogo de efeitos existir) |
 | Parties iniciais | origem (party) | Parties |
@@ -245,8 +246,9 @@ dano e 5-6 de cura dá dano 1,67 e cura 1,83.
 ### Balanceamento entre tipos
 
 Com faces padrão, o D20 tem esperado 10,5, três vezes o do D6. Decisão (opção a, 2026-11-11):
-as faces ficam padrão, e o GDD da **Cascata** precisa garantir que um D4 ou D6 participando de
-combo vale mais que um D20 solto (conceito: "combo pesa mais do que a soma bruta"). Alternativa
+as faces ficam padrão. Revisão (decisão do usuário, 2026-11-22): o bônus de combo não precisa valer
+mais que um D20 solto. O que contém o D20 é a **oferta**: ele é mais escasso e mais caro nas lojas
+(requisito a Ouro, lojas e recompensas, e ao orçamento de faces e raridade). Alternativa
 descartada: faces comprimidas no D20 (perde o "20" visível e a oscilação dramática de 1 a 20).
 
 **Adiado:** orçamento de faces por tipo e raridade (ver Open Questions; depende da Cascata, da
@@ -303,7 +305,8 @@ Economia e do simulador).
 
 - Com invocação + 4 jogados + modificador de 5+ dados, a mesa pode ter 6 dados. A mão de poker
   que vale fica no GDD de Combos.
-- Com invocações, podem existir 5 dados da mesma raça. O teto do naipe (4) fica no GDD de Raças.
+- Só com um efeito que libera jogar 5+ dados podem existir 5 dados da mesma raça (invocações não
+  contam para raça). O teto do naipe (4) fica no GDD de Raças (F1).
 
 ## Dependencies
 
@@ -325,10 +328,10 @@ de dados como Foundation, sem dependências obrigatórias.
 |---|---|---|
 | Bolsa e instâncias de dado | molde para criar a instância; categoria (consumível fora da contagem) | hard |
 | Rolagem | faces, marcas de crítico e falha, F1 | hard |
-| Combos | valor e canal por face | hard |
+| Combos | valor das faces (o canal não muda o combo) | hard |
 | Raças | raça de cada dado | hard |
 | Classes | formato de face (valor, canal, efeito) para os padrões | hard |
-| Cascata | canal por face (bônus por dado) | hard |
+| Cascata | canal por face (naipe por dado; combo total em dano) | hard |
 | Combate | canais `cura` e `escudo` | hard |
 | Parties iniciais | origem, dados base | hard |
 | Ouro, lojas e recompensas | raridade, categoria, origem | hard |
@@ -437,10 +440,10 @@ Toda tela que mostra um dado (mão, bolsa, loja, NPC) precisa deixar visível:
 |---|---|---|---|
 | Bolsa e instâncias de dado | Regras 1, 14, 17; Edge Cases | instância, consumível fora da contagem | GDD ainda não existe |
 | Rolagem | Regra 16; F1 | marcas de crítico e falha, crítico por canal | GDD ainda não existe |
-| Combos | Interações; Edge Cases | valor e canal por face; 6 dados na mesa | GDD ainda não existe |
-| Raças | Regra 7; Edge Cases | naipe, teto de 4 | GDD ainda não existe |
+| Combos | Interações; Edge Cases | valor das faces; 6 dados na mesa | em design |
+| Raças | Regra 7; Edge Cases | naipe, teto de 4 | existe (`racas.md`) |
 | Classes | Regras 4, 7, 16, 17 | padrões de face por tipo, classes-naipe | GDD ainda não existe |
-| Cascata | Interações; Formulas | bônus por dado; combo > soma | GDD ainda não existe |
+| Cascata | Interações; Formulas | naipe por dado; combo total em dano; D20 contido pela oferta | GDD ainda não existe |
 | Combate | Interações | cura e escudo; escudo não acumula | GDD ainda não existe |
 | Efeitos e gatilhos | Regras 4, 13 | ids de efeito; invocação criada por efeito | GDD ainda não existe |
 | Ouro, lojas e recompensas | Regras 8, 14 | raridade; drop de consumível | GDD ainda não existe |
@@ -546,4 +549,4 @@ sistema dependente existir · **[Visual]** captura de tela retida em `production
 | 5 | Bônus global (multiplicador único) por perk, modificador ou condição | usuário | GDD de Cascata / Perks |
 | 6 | Paleta final, materiais (vidro para consumível?) e símbolos de canal | art-director | `/art-bible` |
 | 7 | Formato na engine (Resource tipado ou tabela) e save por id | technical-director | ADR, antes do código |
-| 8 | Patamar 4 de raça e o risco de bolsa de uma raça só | usuário | GDD de Raças |
+| 8 | ~~Patamar 4 de raça e o risco de bolsa de uma raça só~~ Resolvida 2026-11-26 (GDD de Raças, F3): patamar 4 mantido, monocultura aceita com retorno decrescente; o playtest confere (Raças, OQ 4) | — | — |
